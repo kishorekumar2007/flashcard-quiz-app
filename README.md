@@ -53,3 +53,16 @@ This project was developed to practice Java backend development, Spring Boot, da
 ## Author
 
 Kishorekumar
+## Screenshots
+
+### Home Page
+![Home Page](screenshots/home-page.png)
+
+### Quiz Page
+![Quiz Page](screenshots/quiz-page.png)
+
+### Add Question Page
+![Add Question](screenshots/add-question.png)
+
+### Manage Questions Page
+![Manage Questions](screenshots/manage-questions.png)
