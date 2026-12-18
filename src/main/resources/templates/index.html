@@ -1,0 +1,601 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Flashcard Quiz App</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    padding: 30px 16px;
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    min-height: 100vh;
+    color: #25243a;
+}
+
+.container {
+    background: white;
+    width: 100%;
+    max-width: 760px;
+    margin: 35px auto;
+    padding: 38px;
+    border-radius: 22px;
+    box-shadow: 0 20px 55px rgba(20, 15, 60, 0.2);
+    animation: appear 0.5s ease;
+}
+
+@keyframes appear {
+    from { opacity: 0; transform: translateY(15px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+h1 {
+    color: #5545c5;
+    text-align: center;
+    font-size: 32px;
+    margin-top: 5px;
+}
+
+h2 {
+    color: #37315f;
+    text-align: center;
+}
+
+p {
+    color: #666;
+    line-height: 1.6;
+}
+
+.center {
+    text-align: center;
+}
+
+.hero-icon {
+    font-size: 55px;
+    margin: 10px 0;
+}
+
+button {
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    color: white;
+    border: none;
+    padding: 13px 23px;
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 15px;
+    font-weight: 600;
+    margin: 7px;
+    transition: 0.25s;
+}
+
+button:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 7px 16px rgba(85, 69, 197, 0.25);
+}
+
+button:disabled {
+    background: #aaa;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
+}
+
+.secondary {
+    background: #777;
+}
+
+.option {
+    display: block;
+    width: 100%;
+    text-align: left;
+    background: #f3f2ff;
+    color: #34304c;
+    border: 2px solid #e8e5ff;
+    margin: 12px 0;
+    padding: 16px;
+}
+
+.option:hover {
+    background: #e8e5ff;
+}
+
+.option.correct {
+    background: #d8f5e1;
+    color: #176b35;
+    border-color: #36a65d;
+}
+
+.option.wrong {
+    background: #ffe1e3;
+    color: #a12835;
+    border-color: #dc5260;
+}
+
+.hidden {
+    display: none !important;
+}
+
+input, textarea, select {
+    width: 100%;
+    padding: 13px;
+    margin: 9px 0 18px;
+    border: 1px solid #d8d5eb;
+    border-radius: 9px;
+    font-size: 15px;
+    outline: none;
+}
+
+input:focus, textarea:focus, select:focus {
+    border-color: #6755d5;
+    box-shadow: 0 0 0 3px rgba(103, 85, 213, 0.1);
+}
+
+label {
+    font-weight: 600;
+    color: #37315f;
+}
+
+.progress {
+    background: #e9e7f5;
+    height: 11px;
+    border-radius: 20px;
+    margin: 20px 0;
+    overflow: hidden;
+}
+
+.progress-bar {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #667eea, #764ba2);
+    transition: width 0.4s;
+}
+
+#feedback {
+    padding: 15px;
+    border-radius: 10px;
+    margin-top: 18px;
+    line-height: 1.5;
+}
+
+.success {
+    background: #d8f5e1;
+    color: #176b35;
+}
+
+.error {
+    background: #ffe1e3;
+    color: #a12835;
+}
+
+.navigation {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    margin-top: 25px;
+}
+
+.question-card {
+    padding: 18px;
+    margin: 14px 0;
+    background: #f5f3ff;
+    border: 1px solid #e5e0ff;
+    border-radius: 12px;
+}
+
+.delete-btn {
+    background: #dc3545;
+}
+
+.delete-btn:hover {
+    background: #b92130;
+}
+
+.subtitle {
+    text-align: center;
+    color: #777;
+    margin-bottom: 28px;
+}
+
+.score-card {
+    background: linear-gradient(135deg, #f0edff, #f9f7ff);
+    border-radius: 18px;
+    padding: 25px;
+    margin: 20px 0;
+}
+
+#finalScore {
+    font-size: 28px;
+    color: #5545c5;
+}
+
+@media (max-width: 600px) {
+    .container {
+        padding: 23px 17px;
+        margin: 10px auto;
+    }
+
+    h1 {
+        font-size: 26px;
+    }
+
+    .navigation {
+        justify-content: center;
+    }
+
+    button {
+        padding: 12px 16px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <!-- HOME PAGE -->
+    <section id="homePage" class="center">
+        <div class="hero-icon">📚</div>
+        <h1>Flashcard Quiz App</h1>
+        <p class="subtitle">Learn something new. Challenge yourself. Grow every day.</p>
+
+        <div class="score-card">
+            <h2>Welcome to Your Learning Space!</h2>
+            <p>Improve your knowledge with interactive multiple-choice quizzes.</p>
+        </div>
+
+        <button onclick="startQuiz()">🚀 Start Quiz</button>
+        <button onclick="showAddPage()">➕ Add Question</button>
+        <button onclick="showManagePage()">📋 Manage Questions</button>
+    </section>
+
+    <!-- QUIZ PAGE -->
+    <section id="quizPage" class="hidden">
+        <h1>📝 Flashcard Quiz</h1>
+        <p id="progressText" class="center"></p>
+
+        <div class="progress">
+            <div id="progressBar" class="progress-bar"></div>
+        </div>
+
+        <h2 id="question"></h2>
+        <div id="options"></div>
+        <div id="feedback" class="hidden"></div>
+
+        <div class="navigation">
+            <button id="previousBtn" onclick="previousQuestion()">Previous</button>
+            <button onclick="goHome()" class="secondary">Home</button>
+            <button id="nextBtn" onclick="nextQuestion()">Next</button>
+        </div>
+    </section>
+
+    <!-- ADD QUESTION PAGE -->
+    <section id="addPage" class="hidden">
+        <h1>➕ Add New Question</h1>
+        <p class="subtitle">Create a new question for your quiz.</p>
+
+        <form id="questionForm">
+            <label>Question</label>
+            <input type="text" id="newQuestion" placeholder="Enter your question" required>
+
+            <label>Option 1</label>
+            <input type="text" id="option1" required>
+
+            <label>Option 2</label>
+            <input type="text" id="option2" required>
+
+            <label>Option 3</label>
+            <input type="text" id="option3" required>
+
+            <label>Option 4</label>
+            <input type="text" id="option4" required>
+
+            <label>Correct Answer</label>
+            <select id="correctAnswer">
+                <option value="0">Option 1</option>
+                <option value="1">Option 2</option>
+                <option value="2">Option 3</option>
+                <option value="3">Option 4</option>
+            </select>
+
+            <label>Explanation</label>
+            <textarea id="explanation" placeholder="Explain the correct answer"></textarea>
+
+            <div class="center">
+                <button type="submit">💾 Save Question</button>
+                <button type="button" class="secondary" onclick="goHome()">Home</button>
+            </div>
+        </form>
+    </section>
+
+    <!-- RESULT PAGE -->
+    <section id="resultPage" class="hidden center">
+        <div class="hero-icon">🏆</div>
+        <h1>Quiz Completed!</h1>
+        <div class="score-card">
+            <h2 id="finalScore"></h2>
+            <p id="resultMessage"></p>
+        </div>
+        <button onclick="restartQuiz()">🔄 Restart Quiz</button>
+        <button onclick="goHome()" class="secondary">Home</button>
+    </section>
+
+    <!-- MANAGE QUESTIONS PAGE -->
+    <section id="managePage" class="hidden">
+        <h1>📋 Manage Questions</h1>
+        <p class="subtitle">View and manage your quiz questions.</p>
+        <div id="manageQuestionList">Loading questions...</div>
+        <div class="center">
+            <button onclick="goHome()" class="secondary">Home</button>
+        </div>
+    </section>
+
+</div>
+
+<script>
+let questions = [];
+let currentQuestion = 0;
+let userAnswers = [];
+
+async function loadQuestions() {
+    try {
+        const response = await fetch('/api/questions');
+
+        if (!response.ok) {
+            throw new Error('Unable to load questions');
+        }
+
+        const data = await response.json();
+
+        questions = data.map(q => ({
+            id: q.id,
+            question: q.questionText,
+            options: [q.option1, q.option2, q.option3, q.option4],
+            answer: q.correctAnswer,
+            explanation: q.explanation
+        }));
+
+        userAnswers = Array(questions.length).fill(null);
+
+    } catch (error) {
+        console.error(error);
+        alert('Unable to connect to the database.');
+    }
+}
+
+function hideAllPages() {
+    ['homePage', 'quizPage', 'addPage', 'resultPage', 'managePage']
+        .forEach(id => document.getElementById(id).classList.add('hidden'));
+}
+
+function goHome() {
+    hideAllPages();
+    document.getElementById('homePage').classList.remove('hidden');
+}
+
+async function showManagePage() {
+    await loadQuestions();
+    hideAllPages();
+
+    document.getElementById('managePage').classList.remove('hidden');
+
+    const list = document.getElementById('manageQuestionList');
+    list.innerHTML = '';
+
+    if (questions.length === 0) {
+        list.textContent = 'No questions available.';
+        return;
+    }
+
+    questions.forEach(q => {
+        const item = document.createElement('div');
+        item.className = 'question-card';
+
+        const title = document.createElement('p');
+        title.textContent = q.question;
+
+        const deleteBtn = document.createElement('button');
+        deleteBtn.textContent = 'Delete';
+        deleteBtn.className = 'delete-btn';
+        deleteBtn.onclick = () => deleteQuestion(q.id);
+
+        item.appendChild(title);
+        item.appendChild(deleteBtn);
+        list.appendChild(item);
+    });
+}
+
+async function deleteQuestion(id) {
+    if (!confirm('Are you sure you want to delete this question?')) return;
+
+    try {
+        const response = await fetch('/api/questions/' + id, {
+            method: 'DELETE'
+        });
+
+        if (!response.ok) throw new Error('Delete failed');
+
+        alert('Question deleted successfully!');
+        await showManagePage();
+
+    } catch (error) {
+        console.error(error);
+        alert('Unable to delete question.');
+    }
+}
+
+async function startQuiz() {
+    await loadQuestions();
+
+    if (questions.length === 0) {
+        alert('No questions available.');
+        return;
+    }
+
+    currentQuestion = 0;
+    hideAllPages();
+    document.getElementById('quizPage').classList.remove('hidden');
+    showQuestion();
+}
+
+function showQuestion() {
+    const q = questions[currentQuestion];
+
+    document.getElementById('question').textContent = q.question;
+
+    document.getElementById('progressText').textContent =
+        'Question ' + (currentQuestion + 1) + ' of ' + questions.length;
+
+    document.getElementById('progressBar').style.width =
+        ((currentQuestion + 1) / questions.length * 100) + '%';
+
+    const optionsContainer = document.getElementById('options');
+    optionsContainer.innerHTML = '';
+
+    q.options.forEach((option, index) => {
+        const button = document.createElement('button');
+        button.textContent = option;
+        button.className = 'option';
+
+        if (userAnswers[currentQuestion] !== null) {
+            if (index === q.answer) button.classList.add('correct');
+
+            if (index === userAnswers[currentQuestion] && index !== q.answer) {
+                button.classList.add('wrong');
+            }
+
+            button.disabled = true;
+        } else {
+            button.onclick = () => selectAnswer(index);
+        }
+
+        optionsContainer.appendChild(button);
+    });
+
+    const feedback = document.getElementById('feedback');
+
+    if (userAnswers[currentQuestion] !== null) {
+        feedback.classList.remove('hidden');
+
+        if (userAnswers[currentQuestion] === q.answer) {
+            feedback.className = 'success';
+            feedback.textContent = 'Correct! ' + (q.explanation || '');
+        } else {
+            feedback.className = 'error';
+            feedback.textContent =
+                'Incorrect. Correct answer: ' + q.options[q.answer] +
+                '. ' + (q.explanation || '');
+        }
+    } else {
+        feedback.className = 'hidden';
+        feedback.textContent = '';
+    }
+
+    document.getElementById('previousBtn').disabled = currentQuestion === 0;
+
+    document.getElementById('nextBtn').textContent =
+        currentQuestion === questions.length - 1 ? 'Finish Quiz' : 'Next';
+}
+
+function selectAnswer(index) {
+    if (userAnswers[currentQuestion] !== null) return;
+
+    userAnswers[currentQuestion] = index;
+    showQuestion();
+}
+
+function previousQuestion() {
+    if (currentQuestion > 0) {
+        currentQuestion--;
+        showQuestion();
+    }
+}
+
+function nextQuestion() {
+    if (userAnswers[currentQuestion] === null) {
+        alert('Please select an answer first.');
+        return;
+    }
+
+    if (currentQuestion < questions.length - 1) {
+        currentQuestion++;
+        showQuestion();
+    } else {
+        showResults();
+    }
+}
+
+function showResults() {
+    let score = 0;
+
+    userAnswers.forEach((answer, index) => {
+        if (answer === questions[index].answer) score++;
+    });
+
+    hideAllPages();
+    document.getElementById('resultPage').classList.remove('hidden');
+
+    document.getElementById('finalScore').textContent =
+        'Your Score: ' + score + ' / ' + questions.length;
+
+    document.getElementById('resultMessage').textContent =
+        'You completed the quiz successfully!';
+}
+
+function restartQuiz() {
+    currentQuestion = 0;
+    userAnswers = Array(questions.length).fill(null);
+
+    hideAllPages();
+    document.getElementById('quizPage').classList.remove('hidden');
+    showQuestion();
+}
+
+function showAddPage() {
+    hideAllPages();
+    document.getElementById('addPage').classList.remove('hidden');
+}
+
+document.getElementById('questionForm').addEventListener('submit', async function(event) {
+    event.preventDefault();
+
+    const newQuestion = {
+        questionText: document.getElementById('newQuestion').value.trim(),
+        option1: document.getElementById('option1').value.trim(),
+        option2: document.getElementById('option2').value.trim(),
+        option3: document.getElementById('option3').value.trim(),
+        option4: document.getElementById('option4').value.trim(),
+        correctAnswer: Number(document.getElementById('correctAnswer').value),
+        explanation: document.getElementById('explanation').value.trim()
+    };
+
+    try {
+        const response = await fetch('/api/questions', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify(newQuestion)
+        });
+
+        if (!response.ok) throw new Error('Save failed');
+
+        alert('Question saved successfully!');
+        document.getElementById('questionForm').reset();
+        await loadQuestions();
+        goHome();
+
+    } catch (error) {
+        console.error(error);
+        alert('Unable to save question. Please try again.');
+    }
+});
+</script>
+
+</body>
+</html>
